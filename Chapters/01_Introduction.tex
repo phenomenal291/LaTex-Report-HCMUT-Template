@@ -1,0 +1,258 @@
+\section{Exercises}
+\subsection{Process}
+
+\large \textbf{Exercise:} Try more option with the \texttt{ls} command and analyze its output. You can also try to combine multiple options into one, ex: \texttt{-al}.
+
+The \texttt{ls} command offers various flags to filter and format directory listings:
+\begin{itemize}
+    \item \texttt{ls -lh}: Displays file sizes in a human-readable format (K, M, G) rather than bytes.
+    \item \texttt{ls -lt}: Sorts files by modification time, with the most recent files appearing first.
+    \item \texttt{ls -laR}: Performs a recursive listing of all files, including hidden ones, across all subdirectories.
+\end{itemize}
+
+\subsection{Command Redirection}
+
+\large \textbf{Question:} Compare the Output Redirection (>/>>) with the Piping (|) technique.
+\begin{itemize}
+    \item Output Redirection (> \& >>): Redirects the standard output of a command to a physical file. The > operator overwrites existing file content, while >> appends the output to the end of the file.
+    \item Piping (|): Directs the standard output of one command to serve as the standard input for another command. This allows for the chaining of multiple programs to perform complex data processing without creating intermediate files.
+\end{itemize}
+
+
+\subsection{Sudo}
+\large \textbf{Question:} Compare the sudo and the su command.
+\begin{itemize}
+    \item sudo (SuperUser DO): Executes a specific command with administrative privileges. It requires the current user’s password and provides a secure, auditable way to perform root tasks without staying logged in as root.
+    \item su (Switch User): Switches the current terminal session to another user (usually root). It requires the password of the target account and maintains that user’s environment until the session is manually exited.
+\end{itemize}
+
+
+\subsection{Permissions on Linux}
+\large \textbf{Question:} Discuss about the 777 permission on critical services (web hostings, sensitive databases,...).
+
+Assigning 777 permissions (Read, Write, and Execute for Owner, Group, and Others) to sensitive directories such as web hosting roots or databases is a high-security risk. It allows any user or process on the system to modify, delete, or execute malicious code within those directories. This can lead to data breaches, unauthorized configuration changes, and complete system compromise.
+
+\section{GNU Make}
+\large \textbf{Question 1:} What are the advantages of Makefile? Give examples?
+
+Makefiles provide several benefits in software development:
+\begin{itemize}
+    \item Task Automation: They consolidate complex, multi-step compilation commands into a single make call.
+    \item Incremental Builds: Make tracks file dependencies using timestamps. It only recompiles source files that have changed since the last build, significantly reducing development time.
+    \item Consistency: They ensure that every team member builds the project using the exact same compiler flags and linking configurations.
+\end{itemize}
+
+\textbf{Example}: In a project with 50 .c files, make ensures only the edited file and the final executable are updated, rather than recompiling all 50 files.
+
+\large \textbf{Question 2:} Compiling a program in the first time usually takes a longer time in comparison with the next re-compiling. What is the reason?
+
+The first compilation of a program takes longer because the compiler must generate object files (.o) for every source file in the project. During subsequent "re-compiles," the make utility identifies that most source files have not been modified. It reuses the existing object files and only invokes the compiler for changed files before re-linking the final executable, which is a much faster process.
+
+\large \textbf{Question 3:} Is there any Makefile mechanism for other programming languages? If it has, give an example?
+
+Most programming languages have adopted build tools similar to make to handle dependencies and compilation:
+\begin{itemize}
+    \item Java: Uses Maven or Gradle, which manage external libraries and build lifecycles via XML or Groovy/Kotlin scripts.
+    \item JavaScript: Uses npm or yarn scripts to automate tasks like bundling, testing, and minification.
+    \item Rust: Uses Cargo, a comprehensive tool that handles metadata, downloads dependencies, and compiles the entire project.
+    \item Python: Uses tools like Poetry or Pipenv to manage virtual environments and package dependencies.
+\end{itemize}
+
+\newpage
+\section{Bash Script Programming}
+\large \textbf{Requirement:} From the basic example using Shell Script that we have practiced above, each student
+is required to build an advanced calculator application
+
+\begin{lstlisting}[language=bash]
+ LC_NUMERIC="C"
+if [ -f ans.txt ]; then
+    ANS=$(cat ans.txt)
+else 
+    ANS=0
+fi
+
+
+while true; do
+    read -p ">> " a op b
+    if [ "$a" == "EXIT" ]; then break; fi
+
+    if [ "$a" == "HIST" ]; then
+        if [ -f history.txt ]; then
+            tail -n 5 history.txt
+        fi 
+        continue
+    fi
+    
+
+    last="$a $op $b"
+
+    if [ "$a" == "ANS" ]; then a=$ANS; fi
+    if [ "$b" == "ANS" ]; then b=$ANS; fi
+\end{lstlisting}
+
+In the beginning, we set the LC\_NUMERIC variable to "C" to ensure that the decimal separator is a dot (.) instead of a comma (,). The script checks for the existence of ans.txt to initialize the ANS variable. The main loop reads user input for two operands and an operator. If input is "EXIT, the loop breaks, and if it's "HIST", it displays the last 5 entries from history.txt. The script also allows users to use "ANS" as a placeholder for the last result in their calculations.
+
+\begin{lstlisting}[language=bash]
+    valid=true
+    case $op in 
+        "+")res=$(echo $a + $b | bc);;
+        "-")res=$(echo $a - $b | bc);;
+        "x")res=$(echo $a \* $b | bc);;
+        "/")
+            if [ "$(echo "$b == 0" | bc)" -eq 1 ]; then
+                echo "MATH ERROR"    
+                valid=false;
+            else
+                res=$(echo "scale=4; $a / $b" | bc | xargs printf "%.2f")
+            fi;;
+
+            
+        "%")if [ "$(echo "$b == 0" | bc)" -eq 1 ]; then
+                echo "MATH ERROR"    
+                valid=false;
+            else
+                res=(`echo "$a % $b" | bc`)
+            fi;;
+            
+        *)  echo "SYNTAX ERROR"
+            valid=false;;
+    esac
+\end{lstlisting}
+
+The script uses a case statement to determine the operation based on the operator input. It performs addition, subtraction, multiplication, and division using the bc command for precision. For division and modulus operations, it checks if the second operand is zero to prevent math errors. If an invalid operator is entered, it outputs a syntax error message.
+
+\begin{lstlisting}[language=bash]
+    if [ $valid == true ]; then
+        echo "$res"
+        ANS=$res
+        echo "$ANS" > ans.txt
+        echo "$last = $res" >> history.txt
+    fi
+
+    read -n 1 -s  
+done
+\end{lstlisting}
+
+If the calculation is valid, the script outputs the result, updates the ANS variable, saves it to ans.txt, and appends the calculation to history.txt. The script then waits for a key press before continuing to the next iteration of the loop.
+
+\section{GNU Debugger}
+\large \textbf{Exercise:} In the previous section, we have built a Shell Script version of a calculator. Following this idea, we will re-implement a C version, but do not implement the function HIST.
+
+\begin{lstlisting}[language=C, caption=logic.h]
+    #ifndef LOGIC_H
+    #define LOGIC_H
+
+    #include <stdbool.h>
+    bool calculate(float num1, char op, float num2, float *result);
+
+    #endif
+\end{lstlisting}
+
+The logic.h header file declares the calculate function, which takes two operands, an operator, and a pointer to store the result. It returns a boolean indicating whether the calculation was successful (e.g., not dividing by zero).
+
+\begin{lstlisting}[language=C, caption=logic.c]
+    #include "logic.h"
+    #include <stdio.h>
+    #include <math.h>
+    bool calculate(float num1, char op, float num2, float *result) {
+        switch (op) {
+            case '+':
+                *result = num1 + num2;
+                return true;
+            case '-':
+                *result = num1 - num2;
+                return true;
+            case '*':
+                *result = num1 * num2;
+                return true;
+            case '/':
+                if (num2 == 0) return false;
+                *result = roundf( (float)num1 / (float)num2  * 100.0f )  / 100.0f;
+                return true;
+            case '%':
+                if (num2 == 0.0) return false;
+                *result = (int)num1 % (int)num2;
+                return true;
+            default:
+                return false;
+        }
+    }
+\end{lstlisting}
+
+The logic.c file implements the calculate function. It uses a switch statement to perform the appropriate arithmetic operation based on the operator. For division and modulus, it checks for division by zero and returns false if that occurs. The division result is rounded to two decimal places.
+
+
+\begin{lstlisting}[language=C, caption=calc.c]
+    #include <stdio.h>
+    #include <string.h>
+    #include <stdbool.h>
+    #include <stdlib.h>
+    #include "logic.h" 
+
+    int main() {
+        float ANS = 0.0f;
+        FILE* ptr = fopen("ans.txt", "r");
+        if (ptr != NULL) {
+            fscanf(ptr, "%f", &ANS);
+            fclose(ptr);
+        }
+
+        char a[10], b[10], op_str[2];
+
+        while (true) {
+            printf(">> ");
+            // Note: use %s for the operator to avoid newline issues
+            if (scanf("%9s %1s %9s", a, op_str, b) != 3) break;
+            
+            if (strcmp(a, "exit") == 0) break;
+            
+            float num1 = (strcmp(a, "ANS") == 0) ? ANS : atof(a);
+            float num2 = (strcmp(b, "ANS") == 0) ? ANS : atof(b);
+            char op = op_str[0];
+
+            float res = 0.0f;
+            if (calculate(num1, op, num2, &res)) {
+                printf("%.2f\n", res);
+                ANS = res;
+                ptr = fopen("ans.txt", "w");
+                if (ptr) {
+                    fprintf(ptr, "%.2f", ANS);
+                    fclose(ptr);
+                }
+            } else {
+                if (op == '/' || op == '%') printf("MATH ERROR\n");
+                else printf("SYNTAX ERROR\n");
+            }
+        }
+        return 0;
+    }
+\end{lstlisting}
+
+The main function initializes the ANS variable by reading from ans.txt if it exists. It then enters a loop to read user input for two operands and an operator. If the user inputs "exit", the loop breaks. The program converts the operands to floats, handling the "ANS" keyword appropriately. It calls the calculate function and prints the result or an error message based on the outcome.
+
+In order to compile the program, we can use the following Makefile:
+
+\begin{lstlisting}[language=make, caption=Makefile]
+    CFLAGS = -Wall
+
+    all: calc
+
+    calc: calc.o logic.o
+        gcc $(CFLAGS) -o calc calc.o logic.o -lm
+
+    calc.o: calc.c logic.h
+        gcc $(CFLAGS) -c calc.c
+
+    logic.o: logic.c logic.h
+        gcc $(CFLAGS) -c logic.c
+
+    clean:
+        rm -f $(TARGET) $(OBJS) ans.txt
+
+\end{lstlisting}
+
+This Makefile defines the build process for the calculator application. It compiles calc.c and logic.c into object files and then links them together to create the final executable named "calc". The clean target allows for easy cleanup of generated files. CFLAGS are set to -Wall to enable all compiler warnings, helping to catch potential issues during development. The -lm flag is included to link the math library, which is necessary for the roundf function used in logic.c. 
+
+\section{Conclusion}
+
+In this lab, we explored the Linux Command Line Interface, GNU Make, Bash scripting, and GNU Debugger. We learned how to use various commands and techniques for file management, task automation, and error handling. We also implemented a simple calculator application in both Bash and C, demonstrating the practical application of these concepts. This experience has enhanced our understanding of system programming and command-line tools, which are essential skills for any software developer.

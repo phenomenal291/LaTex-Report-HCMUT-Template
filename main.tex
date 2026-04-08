@@ -1,0 +1,36 @@
+\documentclass[a4paper]{article}
+
+\input{Setup/preamble}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\pagenumbering{roman}
+
+\input{Frontmatter/titlepage}
+
+\hypersetup{pageanchor=true}
+%\thispagestyle{empty}
+\newpage
+%%%%%%%%%%%%%%%%%INTRO%%%%%%%%%%%%%%%%%%%
+% \input{Intro/LoiCamOn}
+% \input{Intro/LoiCamDoan}
+% \input{Intro/TomTat}
+% \newpage
+\tableofcontents
+\newpage
+% \listoffigures
+% \newpage
+% \listoftables
+% \newpage
+\pagenumbering{arabic}
+
+%%%%%%%%%%%%%%%%%CONTENTS%%%%%%%%%%%%%%%%%%%
+\input{Chapters/01_Introduction}
+
+\newpage
+%%%%%%%%%%%%%%%%%OUTRO%%%%%%%%%%%%%%%%%%%
+% \input{Outro/TaiLieuThamKhao}
+% \newpage
+% \input{Outro/PhuLuc}
+
+\end{document}
